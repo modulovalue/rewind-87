@@ -575,6 +575,7 @@ RunService:BindToRenderStep("KilltapePost", Enum.RenderPriority.Camera.Value + 1
 	end
 
 	if mode == "menu" then
+		Sound.intensity, Sound.boss = 0, false
 		local t = now * 0.05
 		camera.CameraType = Enum.CameraType.Scriptable
 		local mid = Vector3.new(80, 0, 60)
@@ -741,6 +742,7 @@ RunService:BindToRenderStep("KilltapePost", Enum.RenderPriority.Camera.Value + 1
 		end
 	end
 	Sound.intensity = danger
+	Sound.boss = boss ~= nil
 	Hud.boss(if boss then boss.info.name else nil, if boss then boss.hp else 0)
 
 	did.move = did.move or speed > 8

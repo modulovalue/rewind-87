@@ -1,11 +1,12 @@
 --!strict
--- Only uses sounds that ship with Roblox. Put uploaded asset ids into MUSIC to replace the built-in beat.
+-- Effects use sounds that ship with Roblox. The music comes from KILLTAPE.
 local SoundService = game:GetService("SoundService")
 local RunService = game:GetService("RunService")
 local Debris = game:GetService("Debris")
 
 local Sound = {}
-local MUSIC: { string } = {} -- for example "rbxassetid://123"
+-- Uploaded asset ids. While one is 0, the built-in beat plays instead.
+local TRACKS = { calm = 0, fight = 0, boss = 0 } -- Blackwater, Manhunt, Riptide
 
 local BANG = "rbxasset://sounds/impact_explosion_03.mp3"
 local THUD = "rbxasset://sounds/action_jump_land.mp3"
@@ -73,19 +74,31 @@ local TENSE = { 1, 1, 0, 1, 1, 0, 1.189, 1, 1, 1, 0, 1, 0.891, 0.891, 0.794, 0.8
 Sound.intensity = 0
 Sound.quiet = false
 
+Sound.boss = false
 function Sound.startMusic()
-	if MUSIC[1] then
-		task.spawn(function()
-			local i = 0
-			while true do
-				local track = Instance.new("Sound")
-				track.SoundId = MUSIC[i % #MUSIC + 1]
-				track.Volume = 0.5
-				track.Parent = SoundService
-				track:Play()
-				track.Ended:Wait()
-				track:Destroy()
-				i += 1
+	if TRACKS.calm ~= 0 and TRACKS.fight ~= 0 and TRACKS.boss ~= 0 then
+		local players: { [string]: Sound } = {}
+		for name, id in TRACKS do
+			local track = Instance.new("Sound")
+			track.Name = name
+			track.SoundId = "rbxassetid://" .. id
+			track.Looped = true
+			track.Volume = 0
+			track.Parent = SoundService
+			track:Play()
+			players[name] = track
+		end
+		-- All tracks run along silently and fade into each other. A fight has to end for a while before calm returns.
+		local tension = 0
+		RunService.Heartbeat:Connect(function(dt)
+			tension = if Sound.intensity > 0.5 then 6 else math.max(0, tension - dt)
+			local current = if Sound.boss then "boss" elseif tension > 0 then "fight" else "calm"
+			local slow = (workspace:GetAttribute("TimeScale") or 1) < 1
+			for name, track in players do
+				local goal = if name == current and not Sound.quiet then 0.5 else 0
+				track.Volume += (goal - track.Volume) * (1 - math.exp(-2.2 * dt))
+				-- The tape drags in slow motion.
+				track.PlaybackSpeed += ((if slow then 0.72 else 1) - track.PlaybackSpeed) * (1 - math.exp(-7 * dt))
 			end
 		end)
 		return
