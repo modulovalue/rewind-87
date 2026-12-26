@@ -249,8 +249,8 @@ function Hud.shop(profile: Profile, items: { any }, buy: (string) -> (), back: (
 	local grid = make("Frame", f, { Position = UDim2.fromScale(0, 0.16), Size = UDim2.fromScale(1, 0.82) })
 	make("UIGridLayout", grid, { CellSize = UDim2.fromScale(0.32, 0.3), CellPadding = UDim2.fromScale(0.015, 0.03) })
 	for _, item in items do
-		local owned = item.price == 0 or profile.owned[item.id]
-		local status = if item.paint and profile.paint == item.id then "EQUIPPED" elseif owned then (if item.paint then "EQUIP" else "OWNED") else "◉ " .. item.price
+		local owned = item.owned or item.price == 0 or profile.owned[item.id]
+		local status = if item.status then item.status elseif item.paint and profile.paint == item.id then "EQUIPPED" elseif owned then (if item.paint then "EQUIP" else "OWNED") else "◉ " .. item.price
 		local b = button(grid, "", { BackgroundColor3 = rgb(16, 25, 34) }, function()
 			buy(item.id)
 		end)
@@ -258,7 +258,7 @@ function Hud.shop(profile: Profile, items: { any }, buy: (string) -> (), back: (
 			make("Frame", b, { Size = UDim2.fromScale(0.03, 1), BackgroundTransparency = 0, BackgroundColor3 = item.color })
 		end
 		make("TextLabel", b, { Text = item.name, Position = UDim2.fromScale(0.08, 0.12), Size = UDim2.fromScale(0.88, 0.4), TextScaled = true, TextXAlignment = Enum.TextXAlignment.Left })
-		make("TextLabel", b, { Text = status, Position = UDim2.fromScale(0.08, 0.6), Size = UDim2.fromScale(0.88, 0.24), TextScaled = true, Font = MONO, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = if owned then MINT elseif profile.coins >= item.price then rgb(255, 210, 110) else rgb(130, 130, 140) })
+		make("TextLabel", b, { Text = status, Position = UDim2.fromScale(0.08, 0.6), Size = UDim2.fromScale(0.88, 0.24), TextScaled = true, Font = MONO, TextXAlignment = Enum.TextXAlignment.Left, TextColor3 = if owned then MINT elseif item.status or profile.coins >= item.price then rgb(255, 210, 110) else rgb(130, 130, 140) })
 	end
 end
 

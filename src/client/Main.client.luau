@@ -12,6 +12,8 @@ local Grid = require(Shared.Grid)
 local Weapons = require(Shared.Weapons)
 local Levels = require(Shared.Levels)
 local Palettes = require(Shared.Palettes)
+local Products = require(Shared.Products)
+local MarketplaceService = game:GetService("MarketplaceService")
 local Hud = require(script.Parent.Hud)
 local View = require(script.Parent.EnemyView)
 local ViewModel = require(script.Parent.ViewModel)
@@ -943,6 +945,21 @@ local pickupParts: { [number]: BasePart } = {}
 local events: { [string]: (...any) -> () } = {}
 local openMenu: () -> ()
 
+local robuxPrice: { [number]: string } = {}
+local forSale: { [string]: Products.Item } = {}
+for _, item in Products do
+	if item.id ~= 0 then
+		forSale[item.key] = item
+		task.spawn(function()
+			local kind = if item.pass then Enum.InfoType.GamePass else Enum.InfoType.Product
+			local ok, info = pcall(MarketplaceService.GetProductInfo, MarketplaceService, item.id, kind)
+			if ok and info.PriceInRobux then
+				robuxPrice[item.id] = info.PriceInRobux .. " ROBUX"
+			end
+		end)
+	end
+end
+
 local function openShop()
 	local items = {}
 	for _, w in Weapons.list do
@@ -953,9 +970,24 @@ local function openShop()
 	for _, p in Weapons.paints do
 		table.insert(items, { id = p.id, name = p.name, price = p.price, color = p.color, paint = true })
 	end
+	for _, item in Products do
+		if item.id ~= 0 then
+			local owned = item.pass and player:GetAttribute("Director") == true
+			table.insert(items, { id = item.key, name = item.name, price = 1, owned = owned, status = if owned then "OWNED" else robuxPrice[item.id] or "ROBUX" })
+		end
+	end
 	mode = "menu"
 	Hud.shop(profile, items, function(id)
 		Sound.tick(1.8)
+		local item = forSale[id]
+		if item then
+			if not item.pass then
+				MarketplaceService:PromptProductPurchase(player, item.id)
+			elseif not player:GetAttribute("Director") then
+				MarketplaceService:PromptGamePassPurchase(player, item.id)
+			end
+			return
+		end
 		toServer:FireServer("Buy", id)
 	end, function()
 		openMenu()
@@ -1265,6 +1297,7 @@ end
 local ECHO = rgb(150, 220, 255)
 function events.Rewind(who, path, length, sample)
 	Sound.whoosh(0.4)
+	local tint = if who:GetAttribute("Director") then rgb(255, 200, 80) else ECHO
 	if who == player then
 		did.rewind = true
 		dive, slide, roll, scene = nil, nil, nil, nil
@@ -1277,7 +1310,7 @@ function events.Rewind(who, path, length, sample)
 		-- The echo walks the erased take once more.
 		local ghost = {}
 		for i, size in { Vector3.new(2, 2, 1), Vector3.new(1.2, 1.2, 1.2), Vector3.new(1.8, 2, 0.9), Vector3.new(0.3, 0.4, 1.8) } do
-			local p = neon(size, CFrame.new(path[1]), ECHO)
+			local p = neon(size, CFrame.new(path[1]), tint)
 			p.Transparency = 0.45
 			ghost[i] = p
 		end
@@ -1302,7 +1335,7 @@ function events.Rewind(who, path, length, sample)
 			RunService.RenderStepped:Wait()
 		end
 		for _, p in ghost do
-			sparks(p.Position, Vector3.yAxis, ECHO, 5)
+			sparks(p.Position, Vector3.yAxis, tint, 5)
 			p:Destroy()
 		end
 	end)

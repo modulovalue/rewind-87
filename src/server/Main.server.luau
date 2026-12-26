@@ -14,6 +14,7 @@ local Palettes = require(Shared.Palettes)
 local Builder = require(script.Parent.Builder)
 local Brain = require(script.Parent.Brain)
 local Save = require(script.Parent.Save)
+local Store = require(script.Parent.Store)
 
 local function remote(class: string, name: string): any
 	local r = Instance.new(class)
@@ -79,6 +80,7 @@ end
 local function reward(player: Player, coins: number, why: string)
 	local data = Save.get(player)
 	if data then
+		coins = Store.coins(player, coins)
 		data.coins += coins
 		toClient:FireClient(player, "Coins", data.coins, coins, why)
 	end
@@ -474,7 +476,7 @@ local function finishLevel()
 	for player, s in sessions do
 		local data = Save.get(player)
 		if s.playing and data then
-			data.coins += coins
+			data.coins += Store.coins(player, coins)
 		end
 	end
 	local result = { "RANK  " .. rank, text }
@@ -808,6 +810,7 @@ local function join(player: Player)
 		tape = 1, history = {}, sampleAt = 0,
 	}
 	player:SetAttribute("Loaded", true)
+	task.spawn(Store.check, player)
 	profile(player)
 end
 
@@ -1056,6 +1059,7 @@ effect("Sky", { CelestialBodiesShown = false, StarCount = 0 })
 effect("BloomEffect", { Intensity = 0.55, Size = 22, Threshold = 1.5 })
 effect("ColorCorrectionEffect", { Contrast = 0.16, Saturation = 0.08, TintColor = Color3.fromRGB(255, 240, 230) })
 
+Store.start(profile)
 loadLevel(1)
 Players.PlayerAdded:Connect(join)
 for _, player in Players:GetPlayers() do
