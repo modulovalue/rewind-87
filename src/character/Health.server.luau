@@ -1,0 +1,1 @@
+-- Replaces Roblox's default health regeneration. The server handles it.
