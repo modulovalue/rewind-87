@@ -14,7 +14,7 @@ Needs [Rojo](https://rojo.space), [Lune](https://lune-org.github.io/docs), [Sele
 
 | Task | Command |
 |---|---|
-| Build the place file | `rojo build -o build/killtape.rbxl` |
+| Build the place file | `mkdir -p build && rojo build -o build/killtape.rbxl` |
 | Check the level maps | `lune run tests/levels` |
 | Check the music | `lune run tests/music` |
 | Check purchases | `lune run tests/purchases` |
