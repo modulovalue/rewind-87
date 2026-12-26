@@ -24,15 +24,15 @@ Story.scenes = {
 } :: { [number]: { string } }
 
 Story.boss = {
-	[5] = { "\"I have a boy, Paul. He's Leni's age.\" Uwe was on his knees in the static.", "\"Go home to him,\" I said. He didn't ask what I would go home to.", "He stopped talking about his boy. I heard the name all the way to the slipway." },
-	[6] = { "\"She offered me coffee,\" Bruno said. \"Your Eva. She thought I'd come to fix the sink.\"", "I left him the key. He'd have to look at it every day. So would I.", "It was quiet in the shed. I'd thought the quiet would feel like something." },
+	[5] = { "\"I have a boy, Paul. He's Leni's age.\" Uwe was on his knees in the static.", "\"Go home to him,\" I said. He didn't ask what I would go home to.", "I left him tied to his own gate for the police. I heard the boy's name all the way to the slipway." },
+	[6] = { "\"She offered me coffee,\" Bruno said. \"Your Eva. She thought I'd come to fix the sink.\"", "I left him the key. He'd have to look at it every day. So would I.", "I heard the sirens come for him. I'd thought it would feel like something." },
 } :: { [number]: { string } }
 
 function Story.ending(spared: number): { string }
 	local last = if spared == 2
-		then "Two men were still alive because of me. Leni would have asked why I looked so sad about it."
+		then "I let them both go home. Leni would have asked why I looked so sad about it."
 		elseif spared == 1 then "One of them went home tonight. I couldn't tell anyone why it was him and not the other."
-		else "Nobody was left to shout at. I set the table for three. It was the only thing my hands remembered."
+		else "They'd both answer for it. Nobody was left to shout at. I set the table for three. It was the only thing my hands remembered."
 	return {
 		last,
 		"The tape ran out. The machine clicked. I was back in the kitchen, and it was still quiet.",
@@ -59,6 +59,6 @@ Story.barks = {
 	hurt = { "My arm!", "I'm hit!", "He got me!", "What's happening to my hands?" },
 	plead = { "Please, I've got a family!", "I just work the night shift!", "I never touched them!", "Not again, not again..." },
 	join = { "Okay. Okay! I'm with you.", "I never liked these guys.", "Just get me home after this." },
-	echo = { "There's two of him!", "What the hell is that?", "He's in two places!" },
+	echo = { "There's two of him!", "What is that thing?", "He's in two places!" },
 }
 return Story

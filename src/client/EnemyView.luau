@@ -188,7 +188,7 @@ function View.down(id: number, how: string)
 	forget(body)
 	body.gui:Destroy()
 	body.cone:Destroy()
-	if how == "spared" then
+	if how == "spared" or how == "knocked" or how == "arrested" then
 		for _, p in body.parts do
 			TweenService:Create(p, TweenInfo.new(1.6), { Transparency = 1 }):Play()
 		end

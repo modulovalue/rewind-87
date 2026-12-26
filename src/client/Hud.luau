@@ -138,7 +138,7 @@ end
 function Hud.coins(total: number, plus: number?, why: string?)
 	coins.Text = "◉ " .. total
 	if plus and why then
-		local names = { head = "HEADSHOT", silent = "SILENT TAKEDOWN", finisher = "FINISHER", shot = "DOWN", spared = "SPARED", boss = "BOSS" }
+		local names = { head = "HEADSHOT", silent = "SILENT TAKEDOWN", finisher = "FINISHER", shot = "DOWN", spared = "SPARED", knocked = "KNOCKED OUT", arrested = "TURNED IN", boss = "BOSS" }
 		gain.Text = "+" .. plus .. "  " .. (names[why] or "")
 		gain.TextTransparency = 0
 		TweenService:Create(gain, TweenInfo.new(1.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { TextTransparency = 1 }):Play()
@@ -344,7 +344,7 @@ function Hud.choice(line: string, choose: (boolean) -> ())
 	button(f, "LET HIM GO", { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(0.5, -12, 0.58, 0), Size = UDim2.fromScale(0.26, 0.12) }, function()
 			choose(true)
 		end)
-	button(f, "END IT", { Position = UDim2.new(0.5, 12, 0.58, 0), Size = UDim2.fromScale(0.26, 0.12), BackgroundColor3 = RED }, function()
+	button(f, "TURN HIM IN", { Position = UDim2.new(0.5, 12, 0.58, 0), Size = UDim2.fromScale(0.26, 0.12), BackgroundColor3 = RED }, function()
 			choose(false)
 		end)
 end

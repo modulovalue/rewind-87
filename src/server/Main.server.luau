@@ -130,9 +130,9 @@ local function removeEnemy(e: Brain.Enemy, killer: Player?, how: string)
 	table.remove(enemies, i)
 	toClient:FireAllClients("EnemyDown", e.id, how)
 	if killer then
-		local bonus = if how == "head" then 5 elseif how == "silent" then 15 elseif how == "finisher" then 10 else 0
+		local bonus = if how == "head" then 5 elseif how == "silent" or how == "knocked" then 15 elseif how == "finisher" then 10 else 0
 		reward(killer, e.info.coins + bonus, how)
-		charge(killer, if how == "silent" or how == "finisher" then 0.4 elseif how == "head" then 0.3 else 0.2)
+		charge(killer, if how == "silent" or how == "knocked" or how == "finisher" then 0.4 elseif how == "head" then 0.3 else 0.2)
 		if bonus > 0 then
 			stats.style += 1
 		end
@@ -166,7 +166,7 @@ local function resolveChoice(player: Player?, mercy: boolean)
 			reward(p, e.info.coins, "boss")
 		end
 	end
-	removeEnemy(e, player, if mercy then "spared" else "finisher")
+	removeEnemy(e, player, if mercy then "spared" else "arrested")
 end
 
 local function damageEnemy(e: Brain.Enemy, amount: number, player: Player, head: boolean, silent: boolean)
@@ -693,7 +693,7 @@ local function release(player: Player, s: Session, join: boolean)
 		return
 	end
 	if not join then
-		removeEnemy(e, player, "silent")
+		removeEnemy(e, player, "knocked")
 		return
 	end
 	for n = #crew, 1, -1 do
