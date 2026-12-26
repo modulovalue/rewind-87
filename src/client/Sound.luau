@@ -6,7 +6,7 @@ local Debris = game:GetService("Debris")
 
 local Sound = {}
 -- Uploaded asset ids. While one is 0, the built-in beat plays instead.
-local TRACKS = { calm = 0, fight = 0, boss = 0 } -- Blackwater, Manhunt, Riptide
+local TRACKS = { calm = 89935072011172, fight = 104643608623038, boss = 129933435717639 } -- Blackwater, Undertow, Manhunt
 
 local BANG = "rbxasset://sounds/impact_explosion_03.mp3"
 local THUD = "rbxasset://sounds/action_jump_land.mp3"
