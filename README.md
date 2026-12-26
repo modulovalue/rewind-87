@@ -26,4 +26,4 @@ Publishing reads a Roblox Open Cloud key from the macOS keychain entry `roblox-o
 - `src/shared`: levels, weapons, enemies, story and shop items
 - `src/server`: map builder, enemy behavior, saves and purchases
 - `src/client`: controls, camera, interface, sound and enemy rendering
-- `store`: store images, the Blender scenes behind them and the music
+- `store`: store images and the Blender scenes behind them
